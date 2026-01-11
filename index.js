@@ -3,14 +3,11 @@ const cors = require("cors");
 const bodyParser = require("body-parser");
 const admin = require("firebase-admin");
 
-const { trainCafeBot, handleCustomerMessage } = require("./cafeBot");
-
-// Firebase Admin init
 if (!admin.apps.length) {
   admin.initializeApp({
     credential: admin.credential.cert(
       JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)
-    )
+    ),
   });
 }
 
