@@ -2,6 +2,8 @@ const express = require("express");
 const cors = require("cors");
 const bodyParser = require("body-parser");
 const admin = require("firebase-admin");
+const { trainCafeBot, handleCustomerMessage } = require("./cafeBot");
+
 
 if (!admin.apps.length) {
   admin.initializeApp({
