@@ -2,21 +2,29 @@ const express = require("express");
 const cors = require("cors");
 const bodyParser = require("body-parser");
 const admin = require("firebase-admin");
-const { trainCafeBot, handleCustomerMessage } = require("./cafeBot");
 
+// 🔐 Firebase init
+if (!process.env.FIREBASE_SERVICE_ACCOUNT) {
+  console.error("❌ FIREBASE_SERVICE_ACCOUNT missing");
+  process.exit(1);
+}
+
+const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
 
 if (!admin.apps.length) {
   admin.initializeApp({
-    credential: admin.credential.cert(
-      JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)
-    ),
+    credential: admin.credential.cert(serviceAccount),
   });
 }
+
+// ✅ IMPORT BOT FUNCTIONS (THIS FIXES YOUR ERROR)
+const { trainCafeBot, handleCustomerMessage } = require("./cafeBot");
 
 const app = express();
 app.use(cors());
 app.use(bodyParser.json());
 
+// ✅ WEBHOOK
 app.post("/webhook/cafe-webhook", async (req, res) => {
   try {
     const { phone, message, type } = req.body;
@@ -30,11 +38,12 @@ app.post("/webhook/cafe-webhook", async (req, res) => {
 
     res.json({ reply });
   } catch (err) {
-    console.error(err);
+    console.error("❌ WEBHOOK ERROR:", err);
     res.status(500).json({ error: "Server error" });
   }
 });
 
+// 🚀 Railway port
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
